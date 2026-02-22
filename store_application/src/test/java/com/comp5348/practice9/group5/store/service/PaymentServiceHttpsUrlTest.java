@@ -54,7 +54,9 @@ class PaymentServiceHttpsUrlTest {
                 orderRepository,
                 paymentRepository,
                 inventoryTransactionService,
-                restTemplate
+                restTemplate,
+                "https://localhost:8081",
+                "https://localhost:8082"
         );
         server = MockRestServiceServer.createServer(restTemplate);
     }

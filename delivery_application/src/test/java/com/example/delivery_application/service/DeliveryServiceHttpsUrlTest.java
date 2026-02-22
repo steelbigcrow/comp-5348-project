@@ -32,7 +32,12 @@ class DeliveryServiceHttpsUrlTest {
     @BeforeEach
     void setUp() {
         RestTemplate restTemplate = new RestTemplate();
-        deliveryService = new DeliveryService(deliveryRepository, restTemplate);
+        deliveryService = new DeliveryService(
+                deliveryRepository,
+                restTemplate,
+                "https://localhost:8080",
+                "https://localhost:8083"
+        );
         server = MockRestServiceServer.createServer(restTemplate);
     }
 

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@CrossOrigin(origins = "https://localhost:3000")
+@CrossOrigin(origins = "${app.cors.allowed-origin:https://localhost:3000}")
 @RequestMapping("/store/users/{userId}/products")
 public class ProductController {
     private final ProductService productService;

@@ -10,3 +10,6 @@ delivery_application/src/main/resources/application.properties
 .kilocode
 AGENTS.md
 CLAUDE.md
+
+# Environment files
+.env

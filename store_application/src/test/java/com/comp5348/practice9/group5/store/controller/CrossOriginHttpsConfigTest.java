@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CrossOriginHttpsConfigTest {
     private static final String EXPECTED_ORIGIN = "https://localhost:3000";
     private static final String FORBIDDEN_ORIGIN = "http://localhost:3000";
+    private static final String CONFIG_PLACEHOLDER = "${app.cors.allowed-origin:https://localhost:3000}";
 
     @Test
     void allTargetControllersShouldUseHttpsLocalhostOrigin() {
@@ -36,7 +37,10 @@ class CrossOriginHttpsConfigTest {
     }
 
     private void assertOrigins(String context, String[] origins) {
-        assertTrue(Arrays.asList(origins).contains(EXPECTED_ORIGIN), context + " must allow HTTPS localhost");
+        assertTrue(
+                Arrays.asList(origins).contains(EXPECTED_ORIGIN) || Arrays.asList(origins).contains(CONFIG_PLACEHOLDER),
+                context + " must allow HTTPS localhost or use externalized CORS origin configuration"
+        );
         assertFalse(Arrays.asList(origins).contains(FORBIDDEN_ORIGIN), context + " must not allow HTTP localhost");
     }
 }
