@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios from "axios/dist/browser/axios.cjs";
 
 export default axios.create({
     baseURL: "https://localhost:8080",
