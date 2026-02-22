@@ -171,7 +171,7 @@ public class DeliveryService {
      */
     public ServiceResult<DeliveryStatus> updateOrder(Long orderId, DeliveryStatus deliveryStatus) {
         // 1. use HTTP request to update a order
-        String website = "http://localhost:8080/";
+        String website = "https://localhost:8080/";
         String url = website + "/store/users/-1/orders/" + orderId;
 
         // 2. create a request body
@@ -220,7 +220,7 @@ public class DeliveryService {
      */
     public ServiceResult<DeliveryStatus> createEmail(Integer deliverId, String email, Integer deliveryStatus, String address, String accident) {
         // 1. use HTTP request to create an email
-        String website = "http://localhost:8083/";
+        String website = "https://localhost:8083/";
         String url = website + "/email/emails";
 
         // 2. create a request body

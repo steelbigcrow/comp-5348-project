@@ -123,7 +123,7 @@ public class PaymentService {
      */
     public ServiceResult<PaymentDTO> createTransfer(long fromAccountId, Order order) {
         // 1. determine url
-        String website = "http://localhost:8081/";
+        String website = "https://localhost:8081/";
         String url = website + "bank/customers/0/accounts/" + fromAccountId + "/transaction_records/transfer";
 
         // 2. create a request entity
@@ -164,7 +164,7 @@ public class PaymentService {
      */
     public ServiceResult<OrderDTO> createDelivery(String address, Order order, User user) {
         // 1. determine url
-        String website = "http://localhost:8082/";
+        String website = "https://localhost:8082/";
         String url = website + "delivery/deliveries";
 
         // 2. create a request entity
@@ -254,7 +254,7 @@ public class PaymentService {
      */
     public ServiceResult<OrderDTO> cancelDelivery(Order order) {
         // 1. determine url
-        String website = "http://localhost:8082/";
+        String website = "https://localhost:8082/";
         String url = website + "delivery/deliveries";
 
         // 2. create a request entity
@@ -288,7 +288,7 @@ public class PaymentService {
      */
     public ServiceResult<PaymentDTO> refundTransfer(Payment payment, Order order) {
         // 1. determine url
-        String website = "http://localhost:8081/";
+        String website = "https://localhost:8081/";
         String url = website + "bank/customers/0/accounts/" + BankConfig.ACCOUNT_ID + "/transaction_records/transfer";
 
         // 2. create a request entity

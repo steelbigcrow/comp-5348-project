@@ -6,7 +6,7 @@
 import type { AxiosInstance } from 'axios';
 import axios from 'axios/dist/browser/axios.cjs';
 
-const baseURL = process.env.REACT_APP_API_BASE_URL || 'http://127.0.0.1:8080';
+const baseURL = process.env.REACT_APP_API_BASE_URL || 'https://localhost:8080';
 
 /**
  * 创建并配置 Axios 实例

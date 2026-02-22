@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "https://localhost:3000")
 @RequestMapping("/store/users")
 public class UserController {
     private final UserService userService;
@@ -86,7 +86,7 @@ public class UserController {
     }
 
     @GetMapping("/{userId}/info")
-    @CrossOrigin(origins = "http://localhost:3000")
+    @CrossOrigin(origins = "https://localhost:3000")
     public ResponseEntity<?> getUserInfo(@PathVariable Long userId) {
         // 1. call service to get user info
         ServiceResult<UserDTO> result = userService.getUserInfoById(userId);
