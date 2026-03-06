@@ -7,6 +7,7 @@ import com.example.delivery_application.repository.DeliveryRepository;
 import com.example.delivery_application.util.ServiceResult;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -26,11 +27,25 @@ import java.util.concurrent.TimeUnit;
 public class DeliveryService {
     private final DeliveryRepository deliveryRepository;
     private final RestTemplate restTemplate;
+    private final String storeServiceBaseUrl;
+    private final String emailServiceBaseUrl;
 
     @Autowired
-    public DeliveryService(DeliveryRepository deliveryRepository, RestTemplate restTemplate) {
+    public DeliveryService(DeliveryRepository deliveryRepository,
+                           RestTemplate restTemplate,
+                           @Value("${services.store.base-url:https://localhost:8080}") String storeServiceBaseUrl,
+                           @Value("${services.email.base-url:https://localhost:8083}") String emailServiceBaseUrl) {
         this.deliveryRepository = deliveryRepository;
         this.restTemplate = restTemplate;
+        this.storeServiceBaseUrl = normalizeBaseUrl(storeServiceBaseUrl);
+        this.emailServiceBaseUrl = normalizeBaseUrl(emailServiceBaseUrl);
+    }
+
+    private String normalizeBaseUrl(String baseUrl) {
+        if (baseUrl.endsWith("/")) {
+            return baseUrl.substring(0, baseUrl.length() - 1);
+        }
+        return baseUrl;
     }
 
     /*
@@ -171,8 +186,7 @@ public class DeliveryService {
      */
     public ServiceResult<DeliveryStatus> updateOrder(Long orderId, DeliveryStatus deliveryStatus) {
         // 1. use HTTP request to update a order
-        String website = "http://localhost:8080/";
-        String url = website + "/store/users/-1/orders/" + orderId;
+        String url = storeServiceBaseUrl + "/store/users/-1/orders/" + orderId;
 
         // 2. create a request body
         UpdateOrderRequest updateOrderRequest = new UpdateOrderRequest(deliveryStatus.ordinal());
@@ -220,8 +234,7 @@ public class DeliveryService {
      */
     public ServiceResult<DeliveryStatus> createEmail(Integer deliverId, String email, Integer deliveryStatus, String address, String accident) {
         // 1. use HTTP request to create an email
-        String website = "http://localhost:8083/";
-        String url = website + "/email/emails";
+        String url = emailServiceBaseUrl + "/email/emails";
 
         // 2. create a request body
         CreateEmailRequest createEmailRequest = new CreateEmailRequest(deliverId, email, deliveryStatus, address, accident);

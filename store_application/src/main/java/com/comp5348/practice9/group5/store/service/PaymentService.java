@@ -11,6 +11,7 @@ import com.comp5348.practice9.group5.store.util.BankConfig;
 import com.comp5348.practice9.group5.store.util.ServiceResult;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -27,18 +28,31 @@ public class PaymentService {
     private final OrderRepository orderRepository;
     private final InventoryTransactionService inventoryTransactionService;
     private final RestTemplate restTemplate;
+    private final String bankServiceBaseUrl;
+    private final String deliveryServiceBaseUrl;
 
     @Autowired
     public PaymentService(UserRepository userRepository,
                           OrderRepository orderRepository,
                           PaymentRepository paymentRepository,
                           InventoryTransactionService inventoryTransactionService,
-                          RestTemplate restTemplate) {
+                          RestTemplate restTemplate,
+                          @Value("${services.bank.base-url:https://localhost:8081}") String bankServiceBaseUrl,
+                          @Value("${services.delivery.base-url:https://localhost:8082}") String deliveryServiceBaseUrl) {
         this.paymentRepository = paymentRepository;
         this.userRepository = userRepository;
         this.orderRepository = orderRepository;
         this.inventoryTransactionService = inventoryTransactionService;
         this.restTemplate = restTemplate;
+        this.bankServiceBaseUrl = normalizeBaseUrl(bankServiceBaseUrl);
+        this.deliveryServiceBaseUrl = normalizeBaseUrl(deliveryServiceBaseUrl);
+    }
+
+    private String normalizeBaseUrl(String baseUrl) {
+        if (baseUrl.endsWith("/")) {
+            return baseUrl.substring(0, baseUrl.length() - 1);
+        }
+        return baseUrl;
     }
 
     /*
@@ -123,8 +137,7 @@ public class PaymentService {
      */
     public ServiceResult<PaymentDTO> createTransfer(long fromAccountId, Order order) {
         // 1. determine url
-        String website = "http://localhost:8081/";
-        String url = website + "bank/customers/0/accounts/" + fromAccountId + "/transaction_records/transfer";
+        String url = bankServiceBaseUrl + "/bank/customers/0/accounts/" + fromAccountId + "/transaction_records/transfer";
 
         // 2. create a request entity
         TransferRequest transferRequest = new TransferRequest(BankConfig.CUSTOMER_ID, BankConfig.ACCOUNT_ID, order.getAmount());
@@ -164,8 +177,7 @@ public class PaymentService {
      */
     public ServiceResult<OrderDTO> createDelivery(String address, Order order, User user) {
         // 1. determine url
-        String website = "http://localhost:8082/";
-        String url = website + "delivery/deliveries";
+        String url = deliveryServiceBaseUrl + "/delivery/deliveries";
 
         // 2. create a request entity
         DeliveryRequest deliveryRequest = new DeliveryRequest(order.getId(), order.getQuantity(), address, user.getEmail());
@@ -254,8 +266,7 @@ public class PaymentService {
      */
     public ServiceResult<OrderDTO> cancelDelivery(Order order) {
         // 1. determine url
-        String website = "http://localhost:8082/";
-        String url = website + "delivery/deliveries";
+        String url = deliveryServiceBaseUrl + "/delivery/deliveries";
 
         // 2. create a request entity
         CancelDeliveryRequest cancelDeliveryRequest = new CancelDeliveryRequest(order.getId());
@@ -288,8 +299,7 @@ public class PaymentService {
      */
     public ServiceResult<PaymentDTO> refundTransfer(Payment payment, Order order) {
         // 1. determine url
-        String website = "http://localhost:8081/";
-        String url = website + "bank/customers/0/accounts/" + BankConfig.ACCOUNT_ID + "/transaction_records/transfer";
+        String url = bankServiceBaseUrl + "/bank/customers/0/accounts/" + BankConfig.ACCOUNT_ID + "/transaction_records/transfer";
 
         // 2. create a request entity
         TransferRequest transferRequest = new TransferRequest(0L, payment.getFromAccountId(), order.getAmount());
