@@ -1,3 +1,4 @@
+export {};
 const DEFAULT_BASE_URL = 'https://localhost:8080';
 
 describe('http-common', () => {
@@ -33,3 +34,4 @@ describe('http-common', () => {
     expect(http.defaults.baseURL).toBe('http://example.test:9999');
   });
 });
+

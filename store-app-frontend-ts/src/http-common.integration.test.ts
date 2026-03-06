@@ -1,3 +1,4 @@
+export {};
 const DEFAULT_BASE_URL = 'https://localhost:8080';
 
 describe('http-common integration', () => {
@@ -23,3 +24,4 @@ describe('http-common integration', () => {
     expect(fullUri).toBe(`${DEFAULT_BASE_URL}/store/users/1/products`);
   });
 });
+
