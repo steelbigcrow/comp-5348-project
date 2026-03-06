@@ -20,7 +20,6 @@ public class UserDTO {
     private String firstName;
     private String lastName;
     private String email;
-    private String passwordHash;
     private Set<OrderDTO> orders = new HashSet<>();
 
     public UserDTO(User userEntity, boolean includeRelatedEntities) {
@@ -28,7 +27,6 @@ public class UserDTO {
         this.firstName = userEntity.getFirstName();
         this.lastName = userEntity.getLastName();
         this.email = userEntity.getEmail();
-        this.passwordHash = userEntity.getPasswordHash();
 
         if (includeRelatedEntities) {
             for (Order order : userEntity.getOrders()) {

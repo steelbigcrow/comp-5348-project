@@ -14,3 +14,14 @@ export const otherUserFixture: User = {
   email: 'other.user@example.com',
 };
 
+export const authFixture = {
+  userId: userFixture.id,
+  accessToken: 'access-token',
+  user: userFixture,
+};
+
+export const refreshedAuthFixture = {
+  userId: userFixture.id,
+  accessToken: 'refreshed-access-token',
+  user: userFixture,
+};

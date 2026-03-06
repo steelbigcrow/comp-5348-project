@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { rest } from 'msw';
+import { authFixture } from '../../test/fixtures';
 import { server } from '../../test/msw/server';
 import { renderWithRouter } from '../../test/utils/render';
 import Profile from './Profile';
@@ -21,7 +22,7 @@ describe('Profile (integration)', () => {
   });
 
   it('loads user data when logged in', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     renderWithRouter(
       <Routes>
@@ -38,7 +39,7 @@ describe('Profile (integration)', () => {
   });
 
   it('requires password when submitting profile update', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     renderWithRouter(
       <Routes>
@@ -54,7 +55,7 @@ describe('Profile (integration)', () => {
   });
 
   it('updates profile successfully and navigates home', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     renderWithRouter(
       <Routes>
@@ -73,10 +74,10 @@ describe('Profile (integration)', () => {
   });
 
   it('shows backend error message when update fails', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     server.use(
-      rest.put('*/store/users/:id/info/update', (_req, res, ctx) => {
+      rest.put('*/store/me/info', (_req, res, ctx) => {
         return res(ctx.status(500), ctx.json({ message: 'Update failed' }));
       }),
     );

@@ -76,6 +76,7 @@ class PaymentServiceIntegrationTest {
         Order order = newOrder();
         User user = new User("first", "last", "user@test.com", "hash");
         user.setId(1L);
+        order.setUser(user);
 
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
@@ -111,6 +112,7 @@ class PaymentServiceIntegrationTest {
         Order order = newOrder();
         User user = new User("first", "last", "user@test.com", "hash");
         user.setId(1L);
+        order.setUser(user);
         AtomicReference<Payment> savedPaymentRef = new AtomicReference<>();
 
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));

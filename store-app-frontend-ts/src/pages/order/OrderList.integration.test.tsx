@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { rest } from 'msw';
+import { authFixture } from '../../test/fixtures';
 import { server } from '../../test/msw/server';
 import { renderWithRouter } from '../../test/utils/render';
 import OrderList from './OrderList';
@@ -14,9 +15,9 @@ describe('OrderList (integration)', () => {
   });
 
   it('shows empty state when the user has no orders', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
     server.use(
-      rest.get('*/store/users/:userId/orders', (_req, res, ctx) => {
+      rest.get('*/store/me/orders', (_req, res, ctx) => {
         return res(ctx.status(200), ctx.json([]));
       }),
     );
@@ -28,7 +29,7 @@ describe('OrderList (integration)', () => {
   });
 
   it('renders orders and shows cancel button for pending payments', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     renderWithRouter(<OrderList />, { initialEntries: ['/order-list'] });
 
@@ -42,7 +43,7 @@ describe('OrderList (integration)', () => {
   });
 
   it('cancels payment successfully and reloads', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
     const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
 
     renderWithRouter(<OrderList />, { initialEntries: ['/order-list'] });
@@ -60,10 +61,10 @@ describe('OrderList (integration)', () => {
   });
 
   it('shows backend error message when cancel payment fails', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     server.use(
-      rest.put('*/store/users/:userId/orders/:orderId/payments/:paymentId', (_req, res, ctx) => {
+      rest.put('*/store/me/orders/:orderId/payments/:paymentId', (_req, res, ctx) => {
         return res(ctx.status(500), ctx.json({ message: 'Failed to cancel payment' }));
       }),
     );

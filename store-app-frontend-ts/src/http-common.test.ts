@@ -1,4 +1,3 @@
-export {};
 const DEFAULT_BASE_URL = 'https://localhost:8080';
 
 describe('http-common', () => {
@@ -22,16 +21,16 @@ describe('http-common', () => {
 
     expect(http.defaults.baseURL).toBe(DEFAULT_BASE_URL);
     expect(http.defaults.headers['Content-type']).toBe('application/json');
+    expect(http.defaults.withCredentials).toBe(true);
   });
 
   it('uses REACT_APP_API_BASE_URL when provided', async () => {
-    process.env.REACT_APP_API_BASE_URL = 'http://example.test:9999';
+    process.env.REACT_APP_API_BASE_URL = 'https://example.test:9999';
     jest.resetModules();
 
     const module = await import('./http-common');
     const http = module.default;
 
-    expect(http.defaults.baseURL).toBe('http://example.test:9999');
+    expect(http.defaults.baseURL).toBe('https://example.test:9999');
   });
 });
-

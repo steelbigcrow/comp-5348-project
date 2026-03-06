@@ -28,7 +28,7 @@ describe('Register (integration)', () => {
 
   it('shows backend error message on registration failure', async () => {
     server.use(
-      rest.post('*/store/users/register', (_req, res, ctx) => {
+      rest.post('*/store/auth/register', (_req, res, ctx) => {
         return res(ctx.status(400), ctx.json({ message: 'Registration failed' }));
       }),
     );

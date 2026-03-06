@@ -1,60 +1,40 @@
 /**
  * 支付服务
- * 处理支付相关的 API 请求
  */
 
 import http from '../http-common';
 import type { CreatePaymentRequest, IPaymentService, Payment, PaymentResponse } from '../types';
 
-/**
- * 创建支付
- * @param userId - 用户ID
- * @param orderId - 订单ID
- * @param data - 创建支付的请求数据
- * @returns Promise 包含支付信息的响应
- */
 export const createPayment = async (
-  userId: number,
-  orderId: number,
-  data: CreatePaymentRequest,
+  userIdOrOrderId: number,
+  orderIdOrData: number | CreatePaymentRequest,
+  maybeData?: CreatePaymentRequest,
 ): Promise<PaymentResponse> => {
-  return http.post<Payment>(`/store/users/${userId}/orders/${orderId}/payments`, data);
+  const orderId = typeof orderIdOrData === 'number' ? orderIdOrData : userIdOrOrderId;
+  const data = typeof orderIdOrData === 'number' ? maybeData : orderIdOrData;
+  return http.post<Payment>(`/store/me/orders/${orderId}/payments`, data);
 };
 
-/**
- * 获取支付详情
- * @param userId - 用户ID
- * @param orderId - 订单ID
- * @param paymentId - 支付ID
- * @returns Promise 包含支付信息的响应
- */
 export const getPayment = async (
-  userId: number,
-  orderId: number,
-  paymentId: number,
+  userIdOrOrderId: number,
+  orderIdOrPaymentId: number,
+  maybePaymentId?: number,
 ): Promise<PaymentResponse> => {
-  return http.get<Payment>(`/store/users/${userId}/orders/${orderId}/payments/${paymentId}`);
+  const orderId = maybePaymentId === undefined ? userIdOrOrderId : orderIdOrPaymentId;
+  const paymentId = maybePaymentId ?? orderIdOrPaymentId;
+  return http.get<Payment>(`/store/me/orders/${orderId}/payments/${paymentId}`);
 };
 
-/**
- * 取消支付
- * @param userId - 用户ID
- * @param paymentId - 支付ID
- * @param orderId - 订单ID
- * @returns Promise 包含取消后支付信息的响应
- */
 export const cancelPayment = async (
-  userId: number,
-  paymentId: number,
-  orderId: number,
+  userIdOrPaymentId: number,
+  paymentIdOrOrderId: number,
+  maybeOrderId?: number,
 ): Promise<PaymentResponse> => {
-  return http.put<Payment>(`/store/users/${userId}/orders/${orderId}/payments/${paymentId}`);
+  const paymentId = maybeOrderId === undefined ? userIdOrPaymentId : paymentIdOrOrderId;
+  const orderId = maybeOrderId ?? paymentIdOrOrderId;
+  return http.put<Payment>(`/store/me/orders/${orderId}/payments/${paymentId}`);
 };
 
-/**
- * 支付服务对象
- * 实现 IPaymentService 接口
- */
 const paymentService: IPaymentService = {
   createPayment,
   cancelPayment,

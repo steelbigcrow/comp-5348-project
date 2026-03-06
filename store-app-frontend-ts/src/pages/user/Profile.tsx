@@ -77,7 +77,7 @@ const Profile: React.FC<UserProfilePageProps> = ({ className }) => {
     }
 
     userService
-      .update(userId, {
+      .update({
         firstName: formData.firstName,
         lastName: formData.lastName,
         password: formData.password,
@@ -119,7 +119,7 @@ const Profile: React.FC<UserProfilePageProps> = ({ className }) => {
         }
 
         // 获取用户数据
-        const response = await userService.get(userId);
+        const response = await userService.get();
         // 更新表单数据，密码不从接口回填
         setFormData({
           firstName: response.data.firstName || '',
@@ -234,3 +234,5 @@ const Profile: React.FC<UserProfilePageProps> = ({ className }) => {
 };
 
 export default Profile;
+
+

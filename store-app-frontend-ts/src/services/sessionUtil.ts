@@ -1,84 +1,104 @@
 /**
  * 会话工具服务
- * 管理用户会话数据的存储和获取
  */
 
-import type { SessionData } from '../types';
+import type { AuthPayload, SessionData, User } from '../types';
 
-/**
- * 会话存储键名常量
- */
 const SESSION_KEYS = {
+  SESSION: 'authSession',
   USER_ID: 'userId',
 } as const;
 
-/**
- * 获取会话中的用户ID
- * @returns 用户ID，如果不存在则返回 null
- */
-export const getUserId = (): number | null => {
-  const userId = sessionStorage.getItem(SESSION_KEYS.USER_ID);
-  if (!userId) {
-    return null;
-  }
+const legacyUser = (userId: number): User => ({
+  id: userId,
+  firstName: '',
+  lastName: '',
+  email: '',
+});
 
-  const parsedUserId = parseInt(userId, 10);
-  return Number.isFinite(parsedUserId) ? parsedUserId : null;
-};
+export const getUserId = (): number | null => getSession()?.userId ?? null;
 
-/**
- * 设置会话中的用户ID
- * @param userId - 要存储的用户ID
- */
 export const setUserId = (userId: number): void => {
   sessionStorage.setItem(SESSION_KEYS.USER_ID, userId.toString());
 };
 
-/**
- * 获取完整的会话数据
- * @returns 会话数据对象，如果用户未登录则返回 null
- */
 export const getSession = (): SessionData | null => {
-  const userId = getUserId();
-  if (userId === null) {
+  const rawSession = sessionStorage.getItem(SESSION_KEYS.SESSION);
+  if (rawSession) {
+    try {
+      const parsed = JSON.parse(rawSession) as Partial<SessionData>;
+      const user = parsed.user;
+      const userId = parsed.userId ?? user?.id;
+      if (typeof userId === 'number' && user && typeof parsed.accessToken === 'string') {
+        return {
+          userId,
+          accessToken: parsed.accessToken,
+          user,
+        };
+      }
+    } catch {
+      sessionStorage.removeItem(SESSION_KEYS.SESSION);
+    }
+  }
+
+  const legacyUserId = sessionStorage.getItem(SESSION_KEYS.USER_ID);
+  if (!legacyUserId) {
     return null;
   }
-  return { userId };
+
+  const parsedUserId = parseInt(legacyUserId, 10);
+  if (!Number.isFinite(parsedUserId)) {
+    return null;
+  }
+
+  return {
+    userId: parsedUserId,
+    accessToken: '',
+    user: legacyUser(parsedUserId),
+  };
 };
 
-/**
- * 设置会话数据
- * @param data - 要存储的会话数据
- */
-export const setSession = (data: SessionData): void => {
-  setUserId(data.userId);
+export const getAccessToken = (): string | null => {
+  return getSession()?.accessToken ?? null;
 };
 
-/**
- * 清除会话数据
- *用于用户登出时清除所有会话信息
- */
+export const setSession = (data: SessionData | AuthPayload): void => {
+  const normalized: SessionData = {
+    userId: 'userId' in data && typeof data.userId === 'number' ? data.userId : data.user.id,
+    accessToken: data.accessToken,
+    user: data.user,
+  };
+
+  sessionStorage.setItem(SESSION_KEYS.SESSION, JSON.stringify(normalized));
+  sessionStorage.setItem(SESSION_KEYS.USER_ID, normalized.userId.toString());
+};
+
+export const updateAccessToken = (accessToken: string): void => {
+  const session = getSession();
+  if (!session) {
+    return;
+  }
+
+  setSession({
+    ...session,
+    accessToken,
+  });
+};
+
 export const clearSession = (): void => {
+  sessionStorage.removeItem(SESSION_KEYS.SESSION);
   sessionStorage.removeItem(SESSION_KEYS.USER_ID);
 };
 
-/**
- * 检查用户是否已登录
- * @returns 如果用户已登录返回 true，否则返回 false
- */
-export const isLoggedIn = (): boolean => {
-  return getUserId() !== null;
-};
+export const isLoggedIn = (): boolean => getSession() !== null;
 
-/**
- * 会话工具对象
- * 提供所有会话管理方法的统一导出
- */
 const sessionUtil = {
-  getUserId,
-  setUserId,
+  getAccessToken,
   getSession,
+  getUserId,
   setSession,
+  setUserId,
+  updateAccessToken,
   clearSession,
   isLoggedIn,
 };

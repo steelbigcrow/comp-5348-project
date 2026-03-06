@@ -4,7 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import { rest } from 'msw';
 import { renderWithRouter } from '../../test/utils/render';
 import { server } from '../../test/msw/server';
-import { createdOrderFixture, productsFixture } from '../../test/fixtures';
+import { authFixture, createdOrderFixture, productsFixture } from '../../test/fixtures';
 import PaymentInfo from './PaymentInfo';
 
 describe('PaymentInfo (integration)', () => {
@@ -49,7 +49,7 @@ describe('PaymentInfo (integration)', () => {
   });
 
   it('submits payment successfully and navigates to order list', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
     const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
 
     renderWithRouter(
@@ -87,10 +87,10 @@ describe('PaymentInfo (integration)', () => {
   });
 
   it('shows backend error message when payment fails', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     server.use(
-      rest.post('*/store/users/:userId/orders/:orderId/payments', (_req, res, ctx) => {
+      rest.post('*/store/me/orders/:orderId/payments', (_req, res, ctx) => {
         return res(ctx.status(400), ctx.json({ message: 'Payment failed' }));
       }),
     );

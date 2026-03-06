@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router-dom';
+import { authFixture } from '../../test/fixtures';
 import { renderWithRouter } from '../../test/utils/render';
 import ProductDetail from './ProductDetail';
 
@@ -43,6 +44,7 @@ describe('ProductDetail (integration)', () => {
   });
 
   it('enforces minimum quantity of 1 and navigates with state on Buy Now when logged in', async () => {
+    sessionStorage.setItem('authSession', JSON.stringify({ ...authFixture, userId: 1 }));
     sessionStorage.setItem('userId', '1');
 
     renderWithRouter(

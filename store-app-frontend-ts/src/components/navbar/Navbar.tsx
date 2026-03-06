@@ -1,45 +1,36 @@
 /**
  * 导航栏组件
- * 显示网站导航链接和用户登录状态
  */
 
 import type React from 'react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { clearSession, getSession } from '../../services/sessionUtil';
-import type { NavbarProps } from '../../types';
+import { clearSession, getSession, logout } from '../../services';
+import type { NavbarProps, SessionData } from '../../types';
 
-/**
- * Navbar 导航栏组件
- * 根据用户登录状态显示不同的导航链接
- * @param props - 组件属性
- * @returns 导航栏 JSX 元素
- */
 const Navbar: React.FC<NavbarProps> = ({ className }) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const sessionData = getSession();
+  const [sessionData, setSessionData] = useState<SessionData | null>(getSession());
   const navigate = useNavigate();
 
-  /**
-   * 切换移动端菜单显示状态
-   */
   const toggleMenu = (): void => {
     setIsOpen(!isOpen);
   };
 
-  /**
-   * 处理用户登出
-   * 清除会话数据并刷新页面
-   */
-  const handleLogout = (): void => {
-    clearSession();
-    setIsOpen(false);
-    navigate('/login', { replace: true });
+  const handleLogout = async (): Promise<void> => {
+    try {
+      await logout();
+    } catch {
+    } finally {
+      clearSession();
+      setSessionData(null);
+      setIsOpen(false);
+      navigate('/login', { replace: true });
+    }
   };
 
   return (
     <nav className={`bg-blue-600 ${className || ''}`}>
-      {/* Use flex layout so brand stays on the left and auth links on the right */}
       <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
         <div className="text-white text-2xl font-bold">
           <Link to="/">Brand</Link>
@@ -55,7 +46,9 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
               </Link>
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={() => {
+                  void handleLogout();
+                }}
                 className="text-white bg-red-500 hover:bg-red-600 px-3 py-2 rounded ml-4"
               >
                 Logout

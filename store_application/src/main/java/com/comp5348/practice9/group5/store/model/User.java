@@ -1,27 +1,31 @@
 package com.comp5348.practice9.group5.store.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 
-/*
-    * Entity object for user database table.
- */
 @Getter
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "users") // avoid using database keywords
+@Table(name = "users")
 public class User {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // use IDENTITY to auto-increment starting from 1
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    // version for optimistic locking
     @Version
     private int version;
 
@@ -31,18 +35,21 @@ public class User {
     @Column(nullable = false)
     private String lastName;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
 
-    // store password as a hash
     @Column(nullable = false)
     private String passwordHash;
 
-    // one user can have multiple orders
+    @Column
+    private String refreshTokenHash;
+
+    @Column
+    private Instant refreshTokenExpiry;
+
     @OneToMany(mappedBy = "user")
     private Collection<Order> orders = new ArrayList<>();
 
-    // constructor
     public User(String firstName, String lastName, String email, String passwordHash) {
         this.firstName = firstName;
         this.lastName = lastName;

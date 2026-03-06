@@ -23,16 +23,19 @@ describe('userService', () => {
     jest.resetAllMocks();
   });
 
-  it('login posts to login endpoint', async () => {
+  it('login posts to auth login endpoint', async () => {
     mockedHttp.post.mockResolvedValueOnce({ status: 200 });
     await login({ email: 'a@b.com', password: 'pw' });
-    expect(mockedHttp.post).toHaveBeenCalledWith('/store/users/login', { email: 'a@b.com', password: 'pw' });
+    expect(mockedHttp.post).toHaveBeenCalledWith('/store/auth/login', {
+      email: 'a@b.com',
+      password: 'pw',
+    });
   });
 
-  it('register posts to register endpoint', async () => {
+  it('register posts to auth register endpoint', async () => {
     mockedHttp.post.mockResolvedValueOnce({ status: 200 });
     await register({ firstName: 'A', lastName: 'B', email: 'a@b.com', password: 'pw' });
-    expect(mockedHttp.post).toHaveBeenCalledWith('/store/users/register', {
+    expect(mockedHttp.post).toHaveBeenCalledWith('/store/auth/register', {
       firstName: 'A',
       lastName: 'B',
       email: 'a@b.com',
@@ -40,16 +43,16 @@ describe('userService', () => {
     });
   });
 
-  it('getUser calls user info endpoint', async () => {
+  it('getUser calls current-user info endpoint', async () => {
     mockedHttp.get.mockResolvedValueOnce({ status: 200 });
-    await getUser(7);
-    expect(mockedHttp.get).toHaveBeenCalledWith('/store/users/7/info');
+    await getUser();
+    expect(mockedHttp.get).toHaveBeenCalledWith('/store/me/info');
   });
 
-  it('updateUser puts to update endpoint', async () => {
+  it('updateUser puts to current-user info endpoint', async () => {
     mockedHttp.put.mockResolvedValueOnce({ status: 200 });
-    await updateUser(7, { firstName: 'A', lastName: 'B', password: 'pw' });
-    expect(mockedHttp.put).toHaveBeenCalledWith('/store/users/7/info/update', {
+    await updateUser({ firstName: 'A', lastName: 'B', password: 'pw' });
+    expect(mockedHttp.put).toHaveBeenCalledWith('/store/me/info', {
       firstName: 'A',
       lastName: 'B',
       password: 'pw',
@@ -59,7 +62,7 @@ describe('userService', () => {
   it('default export maps create/get/update', async () => {
     mockedHttp.post.mockResolvedValueOnce({ status: 200 });
     await userService.create({ firstName: 'A', lastName: 'B', email: 'a@b.com', password: 'pw' });
-    expect(mockedHttp.post).toHaveBeenCalledWith('/store/users/register', {
+    expect(mockedHttp.post).toHaveBeenCalledWith('/store/auth/register', {
       firstName: 'A',
       lastName: 'B',
       email: 'a@b.com',
@@ -67,4 +70,3 @@ describe('userService', () => {
     });
   });
 });
-

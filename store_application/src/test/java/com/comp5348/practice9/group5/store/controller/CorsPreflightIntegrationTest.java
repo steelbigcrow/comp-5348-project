@@ -1,10 +1,14 @@
 package com.comp5348.practice9.group5.store.controller;
 
+import com.comp5348.practice9.group5.store.security.JwtAuthenticationFilter;
+import com.comp5348.practice9.group5.store.security.JwtService;
+import com.comp5348.practice9.group5.store.security.SecurityConfig;
 import com.comp5348.practice9.group5.store.service.ProductService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -13,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = ProductController.class)
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class CorsPreflightIntegrationTest {
 
     @Autowired
@@ -20,6 +25,9 @@ class CorsPreflightIntegrationTest {
 
     @MockBean
     private ProductService productService;
+
+    @MockBean
+    private JwtService jwtService;
 
     @Test
     void preflightShouldAllowHttpsFrontendOrigin() throws Exception {

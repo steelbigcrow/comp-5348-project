@@ -1,10 +1,13 @@
+import { authFixture } from '../test/fixtures';
 import {
   clearSession,
+  getAccessToken,
   getSession,
   getUserId,
   isLoggedIn,
   setSession,
   setUserId,
+  updateAccessToken,
 } from './sessionUtil';
 
 describe('sessionUtil', () => {
@@ -12,36 +15,36 @@ describe('sessionUtil', () => {
     sessionStorage.clear();
   });
 
-  it('returns null when no user id is stored', () => {
-    expect(getUserId()).toBeNull();
+  it('returns null when no auth session is stored', () => {
+    expect(getAccessToken()).toBeNull();
     expect(getSession()).toBeNull();
     expect(isLoggedIn()).toBe(false);
   });
 
-  it('stores and reads user id from sessionStorage', () => {
+  it('stores and reads auth session from sessionStorage', () => {
+    setSession(authFixture);
+    expect(getAccessToken()).toBe('access-token');
+    expect(getUserId()).toBe(1);
+    expect(getSession()).toEqual({ ...authFixture, userId: 1 });
+  });
+
+  it('updates the access token without dropping the user', () => {
+    setSession(authFixture);
+    updateAccessToken('access-token-2');
+    expect(getAccessToken()).toBe('access-token-2');
+    expect(getSession()?.user.email).toBe(authFixture.user.email);
+  });
+
+  it('supports legacy userId helper for compatibility', () => {
     setUserId(123);
     expect(getUserId()).toBe(123);
-    expect(sessionStorage.getItem('userId')).toBe('123');
   });
 
-  it('treats non-numeric user id as not logged in', () => {
-    sessionStorage.setItem('userId', 'not-a-number');
-    expect(getUserId()).toBeNull();
-    expect(getSession()).toBeNull();
-    expect(isLoggedIn()).toBe(false);
-  });
-
-  it('setSession/getSession roundtrip', () => {
-    setSession({ userId: 7 });
-    expect(getSession()).toEqual({ userId: 7 });
-    expect(isLoggedIn()).toBe(true);
-  });
-
-  it('clearSession removes stored user id', () => {
-    setUserId(1);
+  it('clearSession removes all stored auth state', () => {
+    setSession(authFixture);
     clearSession();
+    expect(sessionStorage.getItem('authSession')).toBeNull();
     expect(sessionStorage.getItem('userId')).toBeNull();
-    expect(getUserId()).toBeNull();
+    expect(getSession()).toBeNull();
   });
 });
-

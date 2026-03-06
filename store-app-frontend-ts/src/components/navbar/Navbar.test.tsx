@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { authFixture } from '../../test/fixtures';
 import Navbar from './Navbar';
 
 describe('Navbar', () => {
@@ -21,7 +22,7 @@ describe('Navbar', () => {
   });
 
   it('shows Order List/Profile/Logout when logged in', () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     render(
       <MemoryRouter>
@@ -51,7 +52,7 @@ describe('Navbar', () => {
   });
 
   it('clears session and navigates to login on logout', async () => {
-    sessionStorage.setItem('userId', '1');
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
 
     render(
       <MemoryRouter initialEntries={['/order-list']}>
@@ -61,8 +62,10 @@ describe('Navbar', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Logout' }));
 
-    expect(sessionStorage.getItem('userId')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Login' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(sessionStorage.getItem('authSession')).toBeNull();
+      expect(screen.getByRole('link', { name: 'Login' })).toBeInTheDocument();
+    });
     expect(screen.queryByRole('link', { name: 'Order List' })).not.toBeInTheDocument();
   });
 });

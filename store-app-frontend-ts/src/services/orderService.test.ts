@@ -1,11 +1,5 @@
 import http from '../http-common';
-import orderService, {
-  createOrder,
-  getOrder,
-  getOrderList,
-  getOrderListByUser,
-  updateOrder,
-} from './orderService';
+import orderService, { createOrder, getOrder, getOrderList, getOrderListByUser, updateOrder } from './orderService';
 
 jest.mock('../http-common', () => ({
   __esModule: true,
@@ -29,40 +23,39 @@ describe('orderService', () => {
     jest.resetAllMocks();
   });
 
-  it('getOrderList calls user orders endpoint', async () => {
+  it('getOrderList calls current-user orders endpoint', async () => {
     mockedHttp.get.mockResolvedValueOnce({ status: 200 });
     await getOrderList(7);
-    expect(mockedHttp.get).toHaveBeenCalledWith('/store/users/7/orders');
+    expect(mockedHttp.get).toHaveBeenCalledWith('/store/me/orders');
   });
 
-  it('getOrderListByUser calls user orders endpoint', async () => {
+  it('getOrderListByUser calls current-user orders endpoint', async () => {
     mockedHttp.get.mockResolvedValueOnce({ status: 200 });
     await getOrderListByUser(7);
-    expect(mockedHttp.get).toHaveBeenCalledWith('/store/users/7/orders');
+    expect(mockedHttp.get).toHaveBeenCalledWith('/store/me/orders');
   });
 
   it('getOrder calls order detail endpoint', async () => {
     mockedHttp.get.mockResolvedValueOnce({ status: 200 });
     await getOrder(7, 101);
-    expect(mockedHttp.get).toHaveBeenCalledWith('/store/users/7/orders/101');
+    expect(mockedHttp.get).toHaveBeenCalledWith('/store/me/orders/101');
   });
 
   it('createOrder posts to create endpoint', async () => {
     mockedHttp.post.mockResolvedValueOnce({ status: 200 });
     await createOrder(7, { productId: 1, quantity: 2 });
-    expect(mockedHttp.post).toHaveBeenCalledWith('/store/users/7/orders', { productId: 1, quantity: 2 });
+    expect(mockedHttp.post).toHaveBeenCalledWith('/store/me/orders', { productId: 1, quantity: 2 });
   });
 
   it('updateOrder puts to update endpoint', async () => {
     mockedHttp.put.mockResolvedValueOnce({ status: 200 });
     await updateOrder(7, 101, { orderStatus: 'COMPLETED' });
-    expect(mockedHttp.put).toHaveBeenCalledWith('/store/users/7/orders/101', { orderStatus: 'COMPLETED' });
+    expect(mockedHttp.put).toHaveBeenCalledWith('/store/me/orders/101', { orderStatus: 'COMPLETED' });
   });
 
   it('default export exposes create/update', async () => {
     mockedHttp.post.mockResolvedValueOnce({ status: 200 });
     await orderService.create(7, { productId: 1, quantity: 2 });
-    expect(mockedHttp.post).toHaveBeenCalledWith('/store/users/7/orders', { productId: 1, quantity: 2 });
+    expect(mockedHttp.post).toHaveBeenCalledWith('/store/me/orders', { productId: 1, quantity: 2 });
   });
 });
-

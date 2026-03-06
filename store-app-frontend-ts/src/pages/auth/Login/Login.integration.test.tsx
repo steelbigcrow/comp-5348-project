@@ -26,7 +26,7 @@ describe('Login (integration)', () => {
 
   it('shows backend error message on login failure', async () => {
     server.use(
-      rest.post('*/store/users/login', (_req, res, ctx) => {
+      rest.post('*/store/auth/login', (_req, res, ctx) => {
         return res(ctx.status(401), ctx.json({ message: 'Invalid credentials' }));
       }),
     );
