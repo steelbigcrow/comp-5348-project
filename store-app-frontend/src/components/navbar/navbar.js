@@ -1,19 +1,24 @@
 import React, { useState } from 'react';
-import { Link, Route, Routes } from "react-router-dom";
-import Cookies from 'js-cookie';
-import { getSessionData } from '../../util/session_util';
+import { Link, useNavigate } from 'react-router-dom';
+import UserDataService from '../../services/user.service';
+import { clearSessionData, getSessionData } from '../../util/session_util';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
-    //const userId = Cookies.get('userId');
     const sessionData = getSessionData('userId');
+    const navigate = useNavigate();
     const toggleMenu = () => {
         setIsOpen(!isOpen);
     };
 
-    const handleLogout = () => {
-        sessionStorage.removeItem('userId');
-        window.location.reload();
+    const handleLogout = async () => {
+        try {
+            await UserDataService.logout();
+        } catch {
+        } finally {
+            clearSessionData('userId');
+            navigate('/login', { replace: true });
+        }
     };
 
     return (
@@ -29,7 +34,9 @@ const Navbar = () => {
                             <Link to="/order-list" className="text-white hover:bg-blue-500 px-3 py-2 rounded">Order List</Link>
                             <Link to="/profile" className="text-white hover:bg-blue-500 px-3 py-2 rounded">Profile</Link>
                             <button
-                                onClick={handleLogout}
+                                onClick={() => {
+                                    void handleLogout();
+                                }}
                                 className="text-white bg-red-500 hover:bg-red-600 px-3 py-2 rounded ml-4"
                             >
                                 Logout

@@ -16,7 +16,17 @@ const legacyUser = (userId: number): User => ({
   email: '',
 });
 
-export const getUserId = (): number | null => getSession()?.userId ?? null;
+export const getLegacyUserId = (): number | null => {
+  const legacyUserId = sessionStorage.getItem(SESSION_KEYS.USER_ID);
+  if (!legacyUserId) {
+    return null;
+  }
+
+  const parsedUserId = parseInt(legacyUserId, 10);
+  return Number.isFinite(parsedUserId) ? parsedUserId : null;
+};
+
+export const getUserId = (): number | null => getSession()?.userId ?? getLegacyUserId();
 
 export const setUserId = (userId: number): void => {
   sessionStorage.setItem(SESSION_KEYS.USER_ID, userId.toString());
@@ -41,21 +51,7 @@ export const getSession = (): SessionData | null => {
     }
   }
 
-  const legacyUserId = sessionStorage.getItem(SESSION_KEYS.USER_ID);
-  if (!legacyUserId) {
-    return null;
-  }
-
-  const parsedUserId = parseInt(legacyUserId, 10);
-  if (!Number.isFinite(parsedUserId)) {
-    return null;
-  }
-
-  return {
-    userId: parsedUserId,
-    accessToken: '',
-    user: legacyUser(parsedUserId),
-  };
+  return null;
 };
 
 export const getAccessToken = (): string | null => {
@@ -94,6 +90,7 @@ export const isLoggedIn = (): boolean => getSession() !== null;
 
 const sessionUtil = {
   getAccessToken,
+  getLegacyUserId,
   getSession,
   getUserId,
   setSession,

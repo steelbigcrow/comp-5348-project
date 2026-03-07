@@ -1,28 +1,25 @@
-import http from "../http-common";
-import { useNavigate } from 'react-router-dom';
+import http from '../http-common';
 
 class UserDataService {
-    // Get all employees
-    update(id, data) {
-        return http.put(`/store/users/${id}/info/update`, data);
-    }
+  update(_id, data) {
+    return http.put('/store/me/info', data);
+  }
 
-    // Get a single employee by ID
-    get(id) {
-        return http.get(`/store/users/${id}/info`);
-    }
+  get(_id) {
+    return http.get('/store/me/info');
+  }
 
-    login(data) {
-        return http.post(`/store/users/login`, data);
-    }
+  login(data) {
+    return http.post('/store/auth/login', data);
+  }
 
-    // Create a new employee
-    create(data) {
-        console.log("Customer Data");
-        //alert(data);
-        return http.post("/store/users/register", data);
-    }
+  create(data) {
+    return http.post('/store/auth/register', data);
+  }
 
+  logout() {
+    return http.post('/store/auth/logout', {});
+  }
 
 }
 

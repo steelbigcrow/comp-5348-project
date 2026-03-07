@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import Cookies from 'js-cookie';
 import UserDataService from '../../../services/user.service'
 import { useNavigate } from 'react-router-dom';
 import ErrorMessage from '../../../components/error/error';
-import { setSessionData } from '../../../util/session_util';
+import { setAuthSession } from '../../../util/session_util';
 
 function Login() {
 
@@ -28,21 +27,19 @@ function Login() {
         e.preventDefault();
         UserDataService.login(formData)
             .then(response => {
-                // Check if response status is 200 (success)
                 if (response.status === 200) {
-
-                    const userId = response.data.id;
-                    //Cookies.set('userId', userId, { expires: 7 });
-                    setSessionData('userId', { userId });
-                    // Redirect to the home page
-                    window.location.href = "/";
+                    setAuthSession({
+                        userId: response.data.user.id,
+                        accessToken: response.data.accessToken,
+                        user: response.data.user,
+                    });
+                    navigate('/', { replace: true });
                 }
             })
             .catch(error => {
-                // Handle errors here if the registration fails
                 if (error.response) {
                     console.error("Error response:", error.response.data);
-                    setError(error.response.data.message || 'Registration failed');
+                    setError(error.response.data.message || 'Login failed');
                 } else if (error.request) {
                     console.error("No response from server:", error.request);
                     setError('No response from server. Please try again.');
@@ -51,19 +48,19 @@ function Login() {
                     setError('Something went wrong. Please try again.');
                 }
             });
-        console.log('Registering user:', formData);
     };
 
     return (
         <div className="min-h-screen flex justify-center items-center bg-gray-100">
             {error && <ErrorMessage message={error} onClose={() => setError('')} />}
-            <div class="bg-white rounded-lg shadow-md p-8 max-w-md w-full">
-                <h2 class="text-2xl font-bold text-center mb-6">Login</h2>
+            <div className="bg-white rounded-lg shadow-md p-8 max-w-md w-full">
+                <h2 className="text-2xl font-bold text-center mb-6">Login</h2>
                 <form onSubmit={handleSubmit}>
-                    <div class="mb-4">
-                        <label for="email" class="block text-gray-700 font-semibold mb-2">Email</label>
+                    <div className="mb-4">
+                        <label htmlFor="email" className="block text-gray-700 font-semibold mb-2">Email</label>
                         <input
                             type="email"
+                            id="email"
                             name="email"
                             value={formData.email}
                             onChange={handleChange}
@@ -71,11 +68,12 @@ function Login() {
                             className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
                         />
                     </div>
-                    <div class="mb-6">
-                        <label for="password" class="block text-gray-700 font-semibold mb-2">Password</label>
+                    <div className="mb-6">
+                        <label htmlFor="password" className="block text-gray-700 font-semibold mb-2">Password</label>
 
                         <input
                             type="password"
+                            id="password"
                             name="password"
                             value={formData.password}
                             onChange={handleChange}
@@ -85,10 +83,10 @@ function Login() {
 
                     </div>
                     <button type="submit"
-                        class="w-full bg-blue-500 text-white font-semibold py-3 rounded-lg hover:bg-blue-600 transition duration-200">Login</button>
+                        className="w-full bg-blue-500 text-white font-semibold py-3 rounded-lg hover:bg-blue-600 transition duration-200">Login</button>
                 </form>
-                <div class="text-center mt-4">
-                    <a href="#" class="text-blue-500 hover:underline">Forgot Password?</a>
+                <div className="text-center mt-4">
+                    <a href="#" className="text-blue-500 hover:underline">Forgot Password?</a>
                 </div>
             </div>
         </div>

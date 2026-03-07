@@ -35,9 +35,12 @@ describe('sessionUtil', () => {
     expect(getSession()?.user.email).toBe(authFixture.user.email);
   });
 
-  it('supports legacy userId helper for compatibility', () => {
+  it('keeps legacy userId helper without treating it as a login session', () => {
     setUserId(123);
+
     expect(getUserId()).toBe(123);
+    expect(getSession()).toBeNull();
+    expect(isLoggedIn()).toBe(false);
   });
 
   it('clearSession removes all stored auth state', () => {

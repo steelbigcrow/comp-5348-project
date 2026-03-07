@@ -36,6 +36,26 @@ describe('Navbar', () => {
     expect(screen.queryByRole('link', { name: 'Login' })).not.toBeInTheDocument();
   });
 
+  it('updates visible auth links after a new session is written', () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Login' })).toBeInTheDocument();
+
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
+    rerender(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Login' })).not.toBeInTheDocument();
+  });
+
   it('toggles the mobile menu when clicking the toggle button', async () => {
     render(
       <MemoryRouter>

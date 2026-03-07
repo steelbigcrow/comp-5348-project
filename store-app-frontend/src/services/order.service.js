@@ -1,30 +1,25 @@
-import http from "../http-common";
-import { useNavigate } from 'react-router-dom';
+import http from '../http-common';
 
 class OrderService {
-    // Get all employees
-    update(id, data) {
-        return http.put(`/store/users/${id}/info/update`, data);
-    }
+  update(orderId, data) {
+    return http.put(`/store/me/orders/${orderId}`, data);
+  }
 
-    // Get a single employee by ID
-    getOrderList() {
-        return http.get(`/store/users/-1/products`);
-    }
+  getOrderList() {
+    return http.get('/store/me/orders');
+  }
 
-    getOrderListByUser(id) {
-        return http.get(`/store/users/${id}/orders`);
-    }
+  getOrderListByUser(_id) {
+    return http.get('/store/me/orders');
+  }
 
-    login(data) {
-        return http.post(`/store/users/login`, data);
-    }
+  getOrder(orderId) {
+    return http.get(`/store/me/orders/${orderId}`);
+  }
 
-    // Create a new employee
-    create(id, data) {
-        //alert(data);
-        return http.post(`/store/users/${id}/orders`, data);
-    }
+  create(_id, data) {
+    return http.post('/store/me/orders', data);
+  }
 
 
 }

@@ -1,9 +1,8 @@
-import Cookies from 'js-cookie';
 import { useState } from 'react';
 import UserDataService from '../../../services/user.service'
 import { useNavigate } from 'react-router-dom';
 import ErrorMessage from '../../../components/error/error';
-import { setSessionData } from '../../../util/session_util';
+import { setAuthSession } from '../../../util/session_util';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -28,17 +27,16 @@ const Register = () => {
         e.preventDefault();
         UserDataService.create(formData)
             .then(response => {
-                // Check if response status is 200 (success)
-                if (response.status == 200) {
-                    console.log("Registration successful");
-                    const userId = response.data.id;
-                    setSessionData('userId', { userId });
-                    // Redirect to the home page
-                    window.location.href = "/";
+                if (response.status === 200) {
+                    setAuthSession({
+                        userId: response.data.user.id,
+                        accessToken: response.data.accessToken,
+                        user: response.data.user,
+                    });
+                    navigate('/', { replace: true });
                 }
             })
             .catch(error => {
-                // Handle errors here if the registration fails
                 if (error.response) {
                     console.error("Error response:", error.response.data);
                     setError(error.response.data.message || 'Registration failed');
@@ -50,7 +48,6 @@ const Register = () => {
                     setError('Something went wrong. Please try again.');
                 }
             });
-        console.log('Registering user:', formData);
     };
 
     return (
@@ -65,9 +62,10 @@ const Register = () => {
 
                     <form onSubmit={handleSubmit}>
                         <div className="mb-4">
-                            <label className="block text-gray-600 mb-2">First Name</label>
+                            <label htmlFor="firstName" className="block text-gray-600 mb-2">First Name</label>
                             <input
                                 type="text"
+                                id="firstName"
                                 name="firstName"
                                 value={formData.firstName}
                                 onChange={handleChange}
@@ -76,9 +74,10 @@ const Register = () => {
                             />
                         </div>
                         <div className="mb-4">
-                            <label className="block text-gray-600 mb-2">Last Name</label>
+                            <label htmlFor="lastName" className="block text-gray-600 mb-2">Last Name</label>
                             <input
                                 type="text"
+                                id="lastName"
                                 name="lastName"
                                 value={formData.lastName}
                                 onChange={handleChange}
@@ -87,9 +86,10 @@ const Register = () => {
                             />
                         </div>
                         <div className="mb-4">
-                            <label className="block text-gray-600 mb-2">Email</label>
+                            <label htmlFor="email" className="block text-gray-600 mb-2">Email</label>
                             <input
                                 type="email"
+                                id="email"
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
@@ -98,9 +98,10 @@ const Register = () => {
                             />
                         </div>
                         <div className="mb-6">
-                            <label className="block text-gray-600 mb-2">Password</label>
+                            <label htmlFor="password" className="block text-gray-600 mb-2">Password</label>
                             <input
                                 type="password"
+                                id="password"
                                 name="password"
                                 value={formData.password}
                                 onChange={handleChange}

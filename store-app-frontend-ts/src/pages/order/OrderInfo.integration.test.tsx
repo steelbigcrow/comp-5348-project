@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
+import { authFixture } from '../../test/fixtures';
 import { renderWithRouter } from '../../test/utils/render';
 import OrderInfo from './OrderInfo';
 import PaymentInfo from '../payment/PaymentInfo';
@@ -49,6 +50,7 @@ describe('OrderInfo (integration)', () => {
   });
 
   it('creates an order and navigates to payment info with state', async () => {
+    sessionStorage.setItem('authSession', JSON.stringify(authFixture));
     sessionStorage.setItem('userId', '1');
 
     renderWithRouter(

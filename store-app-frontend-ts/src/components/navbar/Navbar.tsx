@@ -6,11 +6,11 @@ import type React from 'react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { clearSession, getSession, logout } from '../../services';
-import type { NavbarProps, SessionData } from '../../types';
+import type { NavbarProps } from '../../types';
 
 const Navbar: React.FC<NavbarProps> = ({ className }) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [sessionData, setSessionData] = useState<SessionData | null>(getSession());
+  const sessionData = getSession();
   const navigate = useNavigate();
 
   const toggleMenu = (): void => {
@@ -23,7 +23,6 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
     } catch {
     } finally {
       clearSession();
-      setSessionData(null);
       setIsOpen(false);
       navigate('/login', { replace: true });
     }

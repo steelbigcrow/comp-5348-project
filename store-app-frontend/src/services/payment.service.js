@@ -1,15 +1,14 @@
-import http from "../http-common";
-import { useNavigate } from 'react-router-dom';
+import http from '../http-common';
 
 class PaymentService {
 
-    createPayment(userId, orderId, data) {
-        return http.post(`/store/users/${userId}/orders/${orderId}/payments`, data);
-    }
+  createPayment(_userId, orderId, data) {
+    return http.post(`/store/me/orders/${orderId}/payments`, data);
+  }
 
-    cancelPayment(userId, paymentId, orderId) {
-        return http.put(`/store/users/${userId}/orders/${orderId}/payments/${paymentId}`)
-    }
+  cancelPayment(_userId, paymentId, orderId) {
+    return http.put(`/store/me/orders/${orderId}/payments/${paymentId}`);
+  }
 
 
 }
